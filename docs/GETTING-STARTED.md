@@ -1,6 +1,12 @@
 # IKUN Studio 安装与使用指南
 
-本指南适用于 **IKUN Studio 2.9.5 Windows x64 便携版**。日常运行使用 .NET Framework 4.8，包内已提供固定版 WebView2 和 Node 后端。缺少 .NET Framework 时可从微软下载运行时。[.NET Framework 4.8 下载](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)
+本指南适用于 **IKUN Studio 2.9.5 Windows x64 安装版和便携版**。日常运行使用 .NET Framework 4.8，包内已提供固定版 WebView2 和 Node 后端。缺少 .NET Framework 时可从微软下载运行时。[.NET Framework 4.8 下载](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)
+
+## 使用 EXE 安装
+
+1. 到 [Windows x64 发布页](https://github.com/Ikun1986/ikun-studio/releases/tag/v2.9.5) 下载 `IKUN-Studio-2.9.5-windows-x64-setup.exe` 和 `SHA256SUMS.txt`。将 PowerShell 中 `Get-FileHash -Algorithm SHA256` 的结果与安装包对应的校验值比对。
+2. 双击安装包，按向导安装。默认位置是 `%LOCALAPPDATA%\Programs\IKUN Studio`，可从开始菜单或该目录中的 **IKUN Studio.exe** 启动。
+3. 安装器随附内嵌 Node 后端和简体中文 WebView2 固定运行时，并设置 Windows 所需的 WebView2 文件夹权限。手动解压便携 ZIP 的用户请看下面的权限步骤。
 
 ## 下载与校验
 
