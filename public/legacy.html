@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ikun 视频工作台</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img class="logo-img" src="/icon.png" alt=""><div><strong>IKUN Studio</strong><a href="/">返回工作台</a></div></div>
+  <nav class="tabs" aria-label="工作区">
+    <button class="tab active" data-tab="image" aria-current="page">AI 生图</button>
+    <button class="tab" data-tab="video">AI 生视频</button>
+    <button class="tab" data-tab="prompts">提示词库</button>
+    <button class="tab" data-tab="skills">Skill 合集</button>
+  </nav>
+  <div class="right">
+    <span id="statusDot" class="dot" title="服务状态" aria-label="服务状态"></span>
+    <button id="btnSettings" class="ghost">模型与设置</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel active" id="panel-image" aria-labelledby="imgHeading">
+    <div class="workspace-title"><div><h1 id="imgHeading">AI 生图</h1><p>从文字构思到封面、分镜和视频首帧。</p></div></div>
+    <div class="grid2">
+      <div class="card composer">
+        <div class="card-head"><h2>创作参数</h2><button class="link" data-edit-kind="image">管理生图连接</button></div>
+        <label>模型连接<select id="imgConnection"></select></label>
+        <p id="imgConnectionInfo" class="connection-info"></p>
+        <label>提示词<textarea id="imgPrompt" rows="6" placeholder="例如：雨后的霓虹街道，低角度广角，路面映出暖橙色灯光。"></textarea></label>
+        <div class="row">
+          <label>尺寸<input id="imgSize" list="imgSizes" placeholder="使用模型默认值"><datalist id="imgSizes"></datalist></label>
+          <label>张数<input id="imgCount" type="number" value="1" min="1" max="10"></label>
+        </div>
+        <div class="reference" id="imgReference">
+          <label>参考图地址<input id="imgRef" placeholder="粘贴图片 URL，或选择本地图片"></label>
+          <div class="reference-actions">
+            <label class="upload" for="imgFile">选本地图片</label>
+            <input id="imgFile" class="file-input" type="file" accept="image/png,image/jpeg,image/webp">
+            <button class="link" id="imgRefClear" type="button" hidden>移除</button>
+            <span id="imgRefName" class="muted"></span>
+          </div>
+        </div>
+        <label>覆盖模型 ID（可选）<input id="imgModel" placeholder="使用连接中的模型"></label>
+        <div class="form-actions">
+          <button id="btnAuxPrompt" class="ghost">AI 扩写提示词</button>
+          <button id="btnImage" class="primary">生成图片</button>
+        </div>
+        <div id="imgMsg" class="msg" aria-live="polite"></div>
+      </div>
+      <div class="card output">
+        <div class="card-head"><h2>图片工作区</h2></div>
+        <div id="imgResult" class="results">
+          <div class="preview-empty">
+            <div class="preview-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.3"/></svg></div>
+            <strong>生成结果会显示在这里</strong>
+          </div>
+        </div>
+        <div class="gallery-head"><h3>历史图片</h3><span class="muted" id="imgGalleryCount"></span></div>
+        <div id="imgGallery" class="media-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-video" aria-labelledby="vidHeading">
+    <div class="workspace-title"><div><h1 id="vidHeading">AI 生视频</h1><p>输入运镜和动作，或用一张图确定开场画面。</p></div></div>
+    <div class="grid2">
+      <div class="card composer">
+        <div class="card-head"><h2>创作参数</h2><button class="link" data-edit-kind="video">管理生视频连接</button></div>
+        <label>模型连接<select id="vidConnection"></select></label>
+        <p id="vidConnectionInfo" class="connection-info"></p>
+        <label>提示词<textarea id="vidPrompt" rows="6" placeholder="例如：镜头缓慢推向窗边，帘子被风吹起，空气中的尘埃在逆光中浮动。"></textarea></label>
+        <div class="reference" id="vidReference">
+          <label>首帧图片地址 <span id="vidRefRequired"></span><input id="vidRef" placeholder="粘贴图片 URL，或从生图工作区选择"></label>
+          <div class="reference-actions">
+            <label class="upload" for="vidFile">选本地图片</label>
+            <input id="vidFile" class="file-input" type="file" accept="image/png,image/jpeg,image/webp">
+            <button class="link" id="vidRefClear" type="button" hidden>移除</button>
+            <span id="vidRefName" class="muted"></span>
+          </div>
+        </div>
+        <div class="row">
+          <label>时长（秒）<input id="vidDuration" type="number" min="1" max="120" list="vidDurations" placeholder="模型默认"><datalist id="vidDurations"></datalist></label>
+          <label>画幅<input id="vidAspect" list="vidAspects" placeholder="模型默认"><datalist id="vidAspects"></datalist></label>
+          <label id="vidModeField">模式<select id="vidMode"><option value="">模型默认</option><option value="standard">标准</option><option value="pro">专业</option></select></label>
+        </div>
+        <label id="vidNegativeField">负向提示词<input id="vidNegative" placeholder="如低清晰度、画面闪烁"></label>
+        <label>覆盖模型 ID（可选）<input id="vidModel" placeholder="使用连接中的模型"></label>
+        <div class="form-actions">
+          <button id="btnStoryboard" class="ghost">AI 生成分镜</button>
+          <button id="btnVideo" class="primary">提交视频任务</button>
+        </div>
+        <div id="vidMsg" class="msg" aria-live="polite"></div>
+      </div>
+      <div class="card output">
+        <div class="card-head"><h2>视频工作区</h2></div>
+        <div id="vidGallery" class="results"></div>
+        <div class="gallery-head"><h3>任务队列</h3><span class="muted" id="vidJobsCount"></span></div>
+        <div id="vidJobs" class="jobs"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-prompts" aria-labelledby="promptHeading">
+    <div class="workspace-title"><h1 id="promptHeading">提示词库</h1></div>
+    <div class="card">
+      <div class="row"><input id="promptSearch" class="grow" aria-label="搜索提示词" placeholder="搜索标题、内容或标签"><button id="btnNewPrompt" class="primary">新建</button></div>
+      <div class="lib">
+        <div id="promptList" class="list"></div>
+        <div class="editor">
+          <input id="pTitle" aria-label="标题" placeholder="标题">
+          <div class="row"><input id="pCategory" class="grow" aria-label="分类" placeholder="分类（如产品、剧情、口播）"><input id="pTags" class="grow" aria-label="标签" placeholder="标签，逗号分隔"></div>
+          <textarea id="pContent" rows="14" aria-label="提示词正文" placeholder="提示词正文"></textarea>
+          <div class="row"><button id="btnSavePrompt" class="primary">保存</button><button id="btnFavPrompt" class="ghost">收藏</button><button id="btnDelPrompt" class="danger">删除</button><button id="btnInsertPrompt" class="ghost">插入到生图和生视频</button><span id="promptMsg" class="msg" aria-live="polite"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-skills" aria-labelledby="skillHeading">
+    <div class="workspace-title"><h1 id="skillHeading">Skill 合集</h1></div>
+    <div class="card">
+      <div class="row"><input id="skillSearch" class="grow" aria-label="搜索 Skill" placeholder="搜索 Skill 名称或描述"><span id="skillCount" class="muted"></span></div>
+      <div class="lib"><div id="skillList" class="list"></div><div class="editor"><h3 id="skillTitle">选择左侧 Skill 查看内容</h3><pre id="skillBody" class="code"></pre></div></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="drawer" class="drawer" aria-labelledby="drawerTitle">
+  <div class="drawer-head"><h2 id="drawerTitle">模型与设置</h2><button id="btnCloseDrawer" class="ghost" aria-label="关闭设置">关闭</button></div>
+  <div class="drawer-body">
+    <fieldset>
+      <legend>生成模型连接</legend>
+      <div class="row">
+        <label>用途<select id="connectionKind"><option value="image">AI 生图</option><option value="video">AI 生视频</option></select></label>
+        <label>当前连接<select id="connectionEdit"></select></label>
+      </div>
+      <label>接入方式<select id="connectionPreset"></select></label>
+      <p id="connectionHint" class="hint"></p>
+      <label>连接名称<input id="connectionName" placeholder="例如 公司代理 · Seedance"></label>
+      <label>Base URL<input id="connectionBase" spellcheck="false" placeholder="https://api.example.com/v1"></label>
+      <label>模型 ID<input id="connectionModel" spellcheck="false"></label>
+      <label>鉴权方式<select id="connectionAuth"><option value="bearer">Bearer Token</option><option value="api-key">API Key 请求头</option><option value="kling-jwt">可灵 Access Key + Secret Key（JWT）</option><option value="none">无需鉴权</option></select></label>
+      <label id="connectionKeyField">API Key<input id="connectionKey" type="password" autocomplete="off" placeholder="留空保留已配置密钥"></label>
+      <div id="connectionJwt" class="row" hidden>
+        <label>Access Key<input id="connectionAccess" autocomplete="off"></label>
+        <label>Secret Key<input id="connectionSecret" type="password" autocomplete="off" placeholder="留空保留已配置密钥"></label>
+      </div>
+      <div id="connectionCustomField" hidden>
+        <label>请求与结果映射（JSON）<textarea id="connectionCustom" rows="9" class="json-input" spellcheck="false"></textarea></label>
+        <p class="hint" id="connectionCustomHelp"></p>
+      </div>
+      <label class="checkbox"><input id="connectionDefault" type="checkbox">设为该用途的默认连接</label>
+      <div class="form-actions connection-actions">
+        <button id="btnDeleteConnection" class="danger" type="button">删除</button>
+        <button id="btnTestConnection" class="ghost" type="button">验证已保存连接</button>
+        <button id="btnSaveConnection" class="primary" type="button">保存连接</button>
+      </div>
+      <div id="connectionMsg" class="msg" aria-live="polite"></div>
+    </fieldset>
+    <details>
+      <summary>文本模型 · 提示词扩写和分镜</summary>
+      <div class="details-body">
+        <label>Base URL<input id="setTextBase" spellcheck="false"></label>
+        <label>模型<input id="setTextModel" spellcheck="false"></label>
+        <label>API Key<input id="setTextKey" type="password" autocomplete="off" placeholder="留空保留已配置密钥"></label>
+        <div class="row"><button id="btnTestText" class="ghost">验证已保存连接</button><span id="testTextMsg" class="msg" aria-live="polite"></span></div>
+      </div>
+    </details>
+    <details>
+      <summary>Skill 目录</summary>
+      <div class="details-body"><label>目录（每行一个）<textarea id="setSkillsDirs" rows="3"></textarea></label></div>
+    </details>
+    <div class="row general-settings"><button id="btnSaveSettings" class="ghost">保存文本模型与目录</button><span id="setMsg" class="msg" aria-live="polite"></span></div>
+  </div>
+</dialog>
+<dialog id="previewDialog" class="preview-dialog" aria-labelledby="previewTitle">
+  <div class="preview-toolbar"><h2 id="previewTitle">图片预览</h2><a class="link" id="previewDownload" download>下载原图</a><button class="ghost" id="btnClosePreview">关闭</button></div>
+  <img id="previewImage" alt="生成图片原图">
+</dialog>
+</body>
+</html>
