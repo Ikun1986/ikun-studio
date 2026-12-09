@@ -1,0 +1,18 @@
+{
+  "name": "ikun-studio",
+  "version": "2.9.5",
+  "description": "IKUN Studio Windows 多模态创作工作台",
+  "type": "commonjs",
+  "author": "ikun",
+  "license": "ISC",
+  "scripts": {
+    "dist": "powershell.exe -NoProfile -File build/build-desktop.ps1",
+    "dist:dir": "npm run dist",
+    "serve": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "postject": "^1.0.0-alpha.6",
+    "resedit": "^3.1.1"
+  }
+}
