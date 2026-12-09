@@ -1,0 +1,18 @@
+IKUN Studio 2.9.5 安装条款 / Installation Terms
+
+继续安装即表示同意适用的 Microsoft Edge WebView2 Runtime（固定版）许可条款。请在 Microsoft 官方下载页的 Fixed Version 栏选择版本和架构，再查看下载对话框中的条款。
+
+By continuing you agree to the applicable Microsoft Software License Terms for the Microsoft Edge WebView2 Runtime (Fixed Version). Find those terms in the Fixed Version download dialog on the Microsoft download page.
+
+https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download
+
+IKUN Studio 使用随包的 WebView2 Runtime，其中包含 Microsoft Defender SmartScreen。SmartScreen 会按 Microsoft 隐私声明和 Edge 隐私说明收集有关终端用户的信息并发送给 Microsoft。
+
+IKUN Studio includes Microsoft Edge WebView2 Runtime and Microsoft Defender SmartScreen. SmartScreen collects and sends user information to Microsoft as described in the Microsoft Privacy Statement and Microsoft Edge Privacy Whitepaper.
+
+https://privacy.microsoft.com/privacystatement
+https://learn.microsoft.com/en-us/microsoft-edge/privacy-whitepaper#smartscreen
+
+IKUN Studio 自有源码适用 ISC 许可证。安装目录的 LICENSE、THIRD-PARTY-NOTICES.md 和 licenses 文件夹包含许可及第三方通知。
+
+IKUN Studio source is licensed under ISC. See LICENSE, THIRD-PARTY-NOTICES.md and the licenses folder in the installation directory for applicable licenses and third-party notices.
