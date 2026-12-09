@@ -1,0 +1,91 @@
+name: Package IKUN Studio 2.9.5 for Windows x64
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.repository == 'Ikun1986/ikun-studio' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the audited release and installation sources
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Build and test the Windows packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $knownTree = '4e5187601052819868893163388d6d4e337eaf6b'
+          git fetch --no-tags origin refs/tags/v2.9.5
+          if ((git rev-parse 'FETCH_HEAD^{tree}') -cne $knownTree) {
+            throw 'The 2.9.5 source tag differs from the audited tree.'
+          }
+          $changes = @(git diff --name-only FETCH_HEAD HEAD)
+          if ($changes | Where-Object { $_ -notmatch '^(README\.md$|docs/|build/(installer/|package-windows-release\.ps1$)|\.github/workflows/)' }) {
+            throw 'The current ref changes application sources after v2.9.5.'
+          }
+          ./build/package-windows-release.ps1 -OutputDirectory out
+      - name: Attach verified Windows packages to the draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $draft = gh api "repos/${env:GITHUB_REPOSITORY}/releases/475073299" | ConvertFrom-Json
+          if (!$draft.draft -or $draft.tag_name -cne 'v2.9.5') {
+            throw 'The expected draft release is unavailable.'
+          }
+          $endpoint = 'repos/Ikun1986/ikun-studio/releases/475073299/assets'
+          $assetPaths = @('out/IKUN-Studio-2.9.5-windows-x64-setup.exe', 'out/IKUN-Studio-2.9.5-windows-x64.zip')
+          $approvedLocalDigests = @{
+            'IKUN-Studio-2.9.5-windows-x64-setup.exe' = 'sha256:0299d750d7dfdaf66fcac6a72dd48371ebcdfe0b2fd7e10b19c05dc4bbe3dd62'
+            'IKUN-Studio-2.9.5-windows-x64.zip' = 'sha256:c2d896a88a8053a5b6d418bdaad29c7c485e8ca5c3123f522e2906f3570a9807'
+          }
+          $checksums = foreach ($path in $assetPaths) {
+            $file = Get-Item -LiteralPath $path
+            $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            $assets = @(gh api $endpoint | ConvertFrom-Json)
+            $remote = @($assets | Where-Object name -CEQ $file.Name)
+            if ($remote.Count -gt 1) { throw "Duplicate asset: $($file.Name)" }
+            if ($remote.Count -eq 1 -and $remote[0].state -ceq 'uploaded') {
+              if ($remote[0].digest -cne "sha256:$hash" -and $remote[0].digest -cne $approvedLocalDigests[$file.Name]) {
+                throw "Existing release asset does not match an approved build: $($file.Name)"
+              }
+              "$($remote[0].digest.Substring(7))  $($file.Name)"
+              continue
+            }
+            if ($remote.Count -eq 1) {
+              if ($remote[0].state -cne 'starter' -or $remote[0].digest) { throw "Unrecognized draft upload: $($file.Name)" }
+              gh api --method DELETE "repos/Ikun1986/ikun-studio/releases/assets/$($remote[0].id)"
+            }
+            gh release upload v2.9.5 $path --repo 'Ikun1986/ikun-studio'
+            $verified = @(gh api $endpoint | ConvertFrom-Json | Where-Object name -CEQ $file.Name)
+            if ($verified.Count -ne 1 -or $verified[0].state -ne 'uploaded' -or $verified[0].size -ne $file.Length -or $verified[0].digest -cne "sha256:$hash") {
+              throw "GitHub asset verification failed: $($file.Name)"
+            }
+            "$hash  $($file.Name)"
+          }
+          $sumPath = 'out/SHA256SUMS.txt'
+          $checksums | Set-Content -LiteralPath $sumPath -Encoding ascii
+          $sumDigest = 'sha256:' + (Get-FileHash -LiteralPath $sumPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $sumAsset = @(gh api $endpoint | ConvertFrom-Json | Where-Object name -CEQ 'SHA256SUMS.txt')
+          if ($sumAsset.Count -gt 1) { throw 'Duplicate checksum asset' }
+          if ($sumAsset.Count -eq 1 -and $sumAsset[0].digest -ceq $sumDigest) { exit 0 }
+          if ($sumAsset.Count -eq 1) {
+            if ($sumAsset[0].digest -cne 'sha256:e8268896f06eb9ad6d4b92887cea75ea034af615d8ef6e6e871cf80c537d5cc1') {
+              throw 'Existing checksum asset differs from the known ZIP-only checksum'
+            }
+            gh api --method DELETE "repos/Ikun1986/ikun-studio/releases/assets/$($sumAsset[0].id)"
+          }
+          gh release upload v2.9.5 $sumPath --repo 'Ikun1986/ikun-studio'
+          $sumCheck = @(gh api $endpoint | ConvertFrom-Json | Where-Object name -CEQ 'SHA256SUMS.txt')
+          if ($sumCheck.Count -ne 1 -or $sumCheck[0].state -cne 'uploaded' -or $sumCheck[0].digest -cne $sumDigest) { throw 'GitHub checksum asset verification failed' }
