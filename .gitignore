@@ -1,0 +1,23 @@
+/node_modules/
+/dist/
+/dist-electron/
+/data/
+/backups/
+/desktop/build-out/
+/build/main.cjs
+/build/sea-prep.blob
+/build/sea-config.json
+/IKUN Studio.exe
+/IKUN Studio.exe.config
+**/.env
+**/.env.*
+!**/.env.example
+/config/agents/
+/config/pipelines/
+/config/evolution/
+/config/budget.json
+/config/audio.json
+*.log
+*.pem
+*.pfx
+/electron/
