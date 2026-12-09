@@ -2,15 +2,25 @@
 
 IKUN Studio 是一个 Windows AI 创作工作台。可以从一次对话或一条选题开始，接入自己的语言、图像和视频模型，再把分镜、素材、生成任务和成片放在同一个项目中管理。工作台运行在本机，调用云端模型和 MCP 服务时使用你接入的账号。
 
-[下载 Windows x64 便携版](../../releases/latest) · [安装与使用指南](docs/GETTING-STARTED.md) · [模型与本机 API](docs/API.md)
+[下载 Windows x64 版](https://github.com/Ikun1986/ikun-studio/releases/latest) · [安装与使用指南](docs/GETTING-STARTED.md) · [模型与本机 API](docs/API.md)
+
+## 界面预览
+
+**AI 创作工作台**。从同一入口提交对话、图片或视频任务，再进入策划、短片、节点画布和剪辑流程。
+
+![IKUN Studio 简体中文创作工作台，含创作输入和项目流程入口](docs/images/workbench.jpg)
+
+**MCP 服务目录**。在一键登录筛选下可查看 Runway、Figma 和 Notion 预设。
+
+![IKUN Studio 的 MCP 服务目录，展示三个一键 OAuth 登录预设](docs/images/mcp-services.jpg)
 
 ## 下载和启动
 
-1. 从本仓库的 [Releases](../../releases) 下载 `IKUN-Studio-2.9.5-windows-x64.zip` 和对应的 `SHA256SUMS.txt`，按[安装指南](docs/GETTING-STARTED.md#下载与校验)校验压缩包。
+1. 从本仓库的 [Releases](https://github.com/Ikun1986/ikun-studio/releases) 下载 `IKUN-Studio-2.9.5-windows-x64.zip` 和对应的 `SHA256SUMS.txt`，按[安装指南](docs/GETTING-STARTED.md#下载与校验)校验压缩包。
 2. 将 ZIP 整体解压到本地可写文件夹。保留根目录下的 `IKUN Studio.exe`、`IKUN Studio.exe.config` 和 `dist` 的相对位置。
 3. 双击根目录的 **IKUN Studio.exe**。运行环境为 Windows x64 和 .NET Framework 4.8。包内含固定版 WebView2 和内嵌 Node 后端。Windows 10 用户请参照[固定版 WebView2 权限](docs/GETTING-STARTED.md#windows-10-固定版-webview2-权限)。
 
-首次使用从左栏「模型接入」配置账号，回到工作台选模型发起对话、生图或生视频。需要剪辑、抽帧、探测素材时长或合成成片时，在「设置 → 环境依赖」查看 FFmpeg / FFprobe 是否可用。
+如需 Windows 安装向导，请选择 Release 中的 EXE 安装包。首次使用从左栏「模型接入」配置账号，回到工作台选模型发起对话、生图或生视频。需要剪辑、抽帧、探测素材时长或合成成片时，在「设置 → 环境依赖」查看 FFmpeg / FFprobe 是否可用。
 
 ## 能做什么
 
